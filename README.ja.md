@@ -6,7 +6,9 @@
 
 昨日まで `demo.mode` は `application-prod.properties` から読み込まれていました。今日のデプロイでは環境変数に同じ値が設定されました。値を比較しても差はありませんが、次にファイルだけを編集しても変更は反映されません。OriginSieve はアプリ本体を起動せずに二つの起動条件を比較し、採用された設定と、それによって上書きされた設定の出所を示します。「このキーはこのファイルから読むこと」を CI の通過条件にもできます。
 
-![OriginSieve のレポート画面で二つの起動条件を比較](site/preview.ja.png)
+![OriginSieve のレポート画面で二つの起動条件を比較](https://sssjack.github.io/origin-sieve/preview.ja.png)
+
+[公式サイトで元画像を開く](https://sssjack.github.io/origin-sieve/preview.ja.png)
 
 ## まず、失敗する例を試す
 

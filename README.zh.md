@@ -6,7 +6,9 @@
 
 昨天，`demo.mode` 取自 `application-prod.properties`。今天，部署脚本多传了一个环境变量，值刚好一样。看配置值没有差异，但下次再改文件就不会生效了。OriginSieve 在启动业务应用之前，对比两个本地启动场景，找出最终生效的来源、被覆盖的来源，还能把“这个键必须来自这个文件”设为 CI 放行条件。
 
-![OriginSieve 报告查看器中的配置对比](site/preview.zh.png)
+![OriginSieve 报告查看器中的配置对比](https://sssjack.github.io/origin-sieve/preview.zh.png)
+
+[在官网打开原图](https://sssjack.github.io/origin-sieve/preview.zh.png)
 
 ## 先跑一个应该失败的例子
 

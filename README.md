@@ -6,7 +6,9 @@
 
 Yesterday, `demo.mode` came from `application-prod.properties`. Today a deployment variable supplies the same value. Nothing looks different, but editing the file will no longer change production. OriginSieve compares two local launch descriptions, identifies the winning source and shows what it overrode. You can make “this key must come from this file” a CI check.
 
-![OriginSieve's report explorer showing a configuration comparison](site/preview.png)
+![OriginSieve's report explorer showing a configuration comparison](https://sssjack.github.io/origin-sieve/preview.png)
+
+[Open the original screenshot on the website](https://sssjack.github.io/origin-sieve/preview.png)
 
 ## Try the failing example
 
