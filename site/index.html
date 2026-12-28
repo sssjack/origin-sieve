@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f4ed">
+  <meta name="description" content="Trace the winning property source across two Spring Boot launches. Explore an example or inspect a OriginSieve report in your browser.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; object-src 'none'">
+  <link rel="icon" type="image/svg+xml" href="./mark.svg">
+  <link rel="stylesheet" href="./style.css">
+  <script src="./examples.js" defer></script>
+  <script src="./app.js" defer></script>
+  <title>OriginSieve · Spring Boot configuration provenance</title>
+</head>
+<body>
+<a class="skip" href="#main" data-t="skip">Skip to content</a>
+<header class="mast"><div class="wrap mast-inner">
+  <a href="#top" class="brand" aria-label="OriginSieve"><img src="./mark.svg" width="32" height="32" alt="">OriginSieve<span class="brand-period">.</span></a>
+  <nav aria-label="Navigation" data-attr="aria-label:nav">
+    <a class="nav-link" href="#explorer" data-t="explorer">Report explorer</a>
+    <a class="nav-link" href="#downloads" data-t="downloads">Downloads</a>
+    <a class="nav-link" href="#quickstart" data-t="quick">Quickstart</a>
+    <label class="lang"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5 5 13 0 18-5-5-5-13 0-18Z"/></svg>
+      <span class="sr-only" data-t="language">Language</span><select id="language"><option value="en">English</option><option value="zh">简体中文</option><option value="ja">日本語</option></select>
+    </label>
+  </nav>
+</div></header>
+<main id="main"><section class="hero" id="top"><div class="wrap hero-inner">
+ <div class="hero-copy"><div class="eyebrow"><span class="lamp"></span><span data-t="eyebrow">SPRING BOOT / CONFIGURATION PROVENANCE</span></div>
+   <h1><span data-t="h1a">Same value.</span><br><em data-t="h1b">Different source.</em></h1>
+   <p class="lede" data-t="lede">A value diff can look clean while an environment variable quietly takes over. OriginSieve compares two launches and shows which property source actually won.</p>
+   <div class="actions"><a class="btn ink" href="#explorer"><span data-t="explore">Explore the report</span><span aria-hidden="true">↓</span></a>
+   <a class="textlink" href="#quickstart"><span data-t="run">Run the CLI</span><span aria-hidden="true">↘</span></a></div>
+ </div>
+ <figure class="trace-card" aria-labelledby="trace-title">
+   <div class="trace-top"><span class="trace-title" id="trace-title"><i></i><span data-t="trace">ORIGIN TRACE</span></span><span class="trace-no" aria-hidden="true">FIG. 01 / 01</span></div>
+   <div class="trace-key"><span class="mini" data-t="property">PROPERTY KEY</span><code id="hero-key">demo.mode</code></div>
+   <div class="lanes">
+    <div class="lane"><div class="rail-label"><span class="rail-dot"></span><span data-t="baseline">BASELINE</span></div><div class="lane-box"><small data-t="source">Winning source</small><code id="hero-source-a">file:application-prod.properties</code></div></div>
+    <div class="lane changed"><div class="rail-label"><span class="rail-dot"></span><span data-t="candidate">CANDIDATE</span></div><div class="lane-box"><small data-t="source">Winning source</small><code id="hero-source-b">env</code></div></div>
+   </div>
+   <div class="trace-result"><span class="trace-icon" aria-hidden="true">≠</span><div><strong data-t="traceResult">Origin changed</strong><span data-t="traceNote">The effective value stayed the same.</span></div></div>
+   <figcaption><span class="tiny-line"></span><span data-t="synthetic">Illustrative trace · synthetic configuration</span></figcaption>
+ </figure>
+</div></section>
+<section class="workspace" id="explorer"><div class="wrap">
+  <div class="section-cap"><span class="index">01</span><span data-t="workbench">INTERACTIVE WORKBENCH</span><i></i></div>
+  <div class="section-title"><div><h2 data-t="explorer">Report explorer</h2><p data-t="explainer">Inspect the example, or open a JSON comparison from your CLI.</p></div>
+    <label class="btn open-file" for="report-file"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2.5 5h5l2 2H17v8.7H2.5z"/><path d="M11 3h5v3"/></svg><span data-t="open">Open local JSON</span><input id="report-file" type="file" accept=".json,application/json"></label>
+  </div>
+  <div class="report-panel">
+   <div class="report-bar"><div class="report-name"><span class="dot"></span><span id="report-name"></span></div><label class="example-select" id="example-picker"><span class="sr-only" data-t="exampleChoice">Example case</span><select id="example-case"><option value="drift" data-t="caseDrift">Source drift</option><option value="after" data-t="casePass">Rule passes</option><option value="missing" data-t="caseUnknown">Missing input</option></select></label><button class="small-link" type="button" id="reset" hidden data-t="reset">Restore example</button>
+   <span class="private-tag"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="4" y="9" width="12" height="8" rx="1.5"/><path d="M6.5 9V6a3.5 3.5 0 017 0v3"/></svg><span data-t="local">Local only</span></span></div>
+   <div class="report-content"><div class="report-head"><div><span class="eyebrow-small"><span data-t="comparison">LAUNCH COMPARISON</span> · <span id="engine-version"></span></span><h3 id="report-title"></h3></div><span class="gate" id="gate"></span></div>
+   <p class="report-hint" id="report-hint"></p>
+   <div id="metrics" class="metrics"></div>
+   <label class="search"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="8" r="5.4"/><path d="m12 12 4.7 4.7"/></svg><span class="sr-only" data-t="filter">Filter by property key</span><input type="search" id="query" autocomplete="off" data-attr="placeholder:filter" placeholder="Filter by property key"></label>
+   <div class="rows" id="rows"></div><button class="more" id="more" type="button" hidden data-t="more">Show more</button>
+   </div>
+  </div>
+  <p class="privacy" data-t="privacy">Files are read in this tab. No uploads, analytics, or report storage.</p>
+  <p class="notice" role="status" aria-live="polite" id="notice" hidden></p>
+</div></section>
+<section class="guide" id="quickstart"><div class="wrap"><div class="section-cap"><span class="index">02</span><span data-t="terminalLabel">FROM THE TERMINAL</span><i></i></div>
+ <div class="guide-inner"><div><h2 data-t="quick">Quickstart</h2><p data-t="guideText">Compare two launch descriptions, then inspect the winning source for each tracked property. Enable a policy when a change should block CI.</p><a class="textlink repo" id="repo-guide" href="https://github.com/sssjack/origin-sieve"><span data-t="repo">Source &amp; documentation</span><span aria-hidden="true">↗</span></a></div>
+ <div class="terminal"><div class="terminal-head"><span><b aria-hidden="true">›_</b> <span data-t="shell">SHELL</span></span><button id="copy" type="button" data-t="copy">Copy</button></div><pre><code id="command"></code></pre><p class="terminal-foot" data-t="terminalFoot">From the root of the repository.</p></div>
+ </div></div></section>
+<section class="packages" id="downloads"><div class="wrap"><div class="section-cap"><span class="index">03</span><span data-t="releaseBand">DISTRIBUTION</span><i></i></div>
+ <div class="section-title"><div><h2 data-t="downloads">Downloads</h2><p data-t="downloadLead">Pick the package for your system on the GitHub release page.</p></div><a class="btn ink" href="https://github.com/sssjack/origin-sieve/releases"><span data-t="releases">GitHub Releases</span><span aria-hidden="true">↗</span></a></div>
+ <div class="download-grid">
+  <div><span class="pkg-symbol" aria-hidden="true">W</span><strong>Windows</strong><span data-t="win">x64 · MSI installer</span></div>
+  <div><span class="pkg-symbol" aria-hidden="true">M</span><strong>macOS</strong><span data-t="mac">Apple Silicon or Intel · PKG</span></div>
+  <div><span class="pkg-symbol" aria-hidden="true">L</span><strong>Linux</strong><span data-t="lin">Debian / Ubuntu x64 · DEB</span></div>
+  <div><span class="pkg-symbol" aria-hidden="true">J</span><strong data-t="portable">Portable JAR</strong><span data-t="jar">Java runtime required</span></div>
+ </div><p class="privacy" data-t="downloadNote">Check the release assets and checksums before installing. Native installers are unsigned; macOS packages are not notarized.</p>
+</div></section>
+<section class="compare-tools" id="alternatives"><div class="wrap"><div class="section-cap"><span class="index">04</span><span data-t="comparisons">TOOL SELECTION</span><i></i></div><div class="section-title"><div><h2 data-t="when">When to use what</h2><p data-t="whenLead">Choose the tool that can see the inputs you care about.</p></div></div>
+ <dl class="alternatives"><div><dt><a href="https://docs.spring.io/spring-boot/api/rest/actuator/env.html">Spring Boot Actuator ↗</a></dt><dd data-t="actuator">Inspect the actual environment of a running application, including sources loaded by its own code.</dd></div>
+ <div><dt><a href="https://github.com/cinari4/spring-profile-editor-docs">Spring Profile Editor ↗</a></dt><dd data-t="editor">Edit values across profiles in the IDE, then jump to the source file.</dd></div>
+ <div><dt><a href="https://github.com/intuit/intuit-spring-cloud-config-inspector">Spring Cloud Config Inspector ↗</a></dt><dd data-t="inspector">Compare Config Server responses by label or profile and inspect their resolution tree.</dd></div>
+ <div class="this-tool"><dt>OriginSieve</dt><dd data-t="own">Check two explicit local launch descriptions before deployment. Fail CI if a watched key no longer comes from the expected source, even when the value matches.</dd></div></dl>
+ <p class="privacy" data-t="limits">For remote or custom property sources, verify the running application instead. The mobile site is a report viewer, not a native iOS application.</p></div></section>
+</main><footer><div class="wrap footer"><span class="brand small"><img src="./mark.svg" width="23" height="23" alt="">OriginSieve<span class="brand-period">.</span></span><span data-t="footer">Configuration provenance for Spring Boot.</span><a href="#top" class="textlink"><span data-t="top">Back to top</span> <span aria-hidden="true">↑</span></a></div></footer>
+<noscript>OriginSieve lets you compare the winning sources of Spring Boot configuration. Enable JavaScript to use the interactive report explorer and language selector.</noscript>
+</body></html>

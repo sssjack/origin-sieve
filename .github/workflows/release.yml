@@ -1,0 +1,102 @@
+name: Release
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Exact Maven version (example: 0.1.0); publish only after all four installers pass'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: origin-sieve-release
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    env:
+      REQUESTED: ${{ inputs.version }}
+      DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+    steps:
+      - uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8 # v6.0.1
+        with:
+          persist-credentials: false
+      - name: Require default branch, exact version and no existing tag
+        shell: bash
+        run: |
+          set -eu
+          [ "$GITHUB_REF" = "refs/heads/$DEFAULT_BRANCH" ]
+          python3 -c "import os, sys; sys.path.insert(0,'scripts'); from package import VER; assert os.environ['REQUESTED'] == VER, ('requested', os.environ['REQUESTED'], 'actual', VER)"
+          if ! existing=$(git ls-remote --tags origin "refs/tags/v$REQUESTED"); then exit 1; fi
+          test -z "$existing" || { echo "Refusing to replace a published or existing tag"; exit 1; }
+  test:
+    needs: validate
+    uses: ./.github/workflows/build.yml
+    permissions:
+      contents: read
+  stage:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8 # v6.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: distribution-*
+          path: release
+          merge-multiple: true
+      - name: Include the matching Temurin sources; seal the expected asset set
+        run: |
+          python3 scripts/runtime.py sources release
+          python3 scripts/release_manifest.py release --write
+          python3 scripts/release_manifest.py release
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: sealed-release
+          path: release/*
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+  publish:
+    needs: stage
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      TAG: v${{ inputs.version }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: sealed-release
+          path: assets
+      - name: Stage draft; redownload every asset, byte-verify, then publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          (cd assets && sha256sum --strict -c SHA256SUMS)
+          gh release create "$TAG" assets/* --draft --target "$GITHUB_SHA" --title "OriginSieve $TAG" --notes "Offline Spring Boot configuration-origin preflight. Windows x64 MSI, Debian/Ubuntu x64 DEB, and macOS arm64/Intel PKG installers include a Java runtime. They are not publisher-signed or notarized. The standalone JAR requires Java 17+. Download the examples ZIP to try the three exit codes. Verify every download with SHA256SUMS. Matching runtime source and third-party notices are supplied here."
+          mkdir readback
+          gh release download "$TAG" --dir readback
+          diff --brief <(ls -1 assets) <(ls -1 readback)
+          cmp assets/SHA256SUMS readback/SHA256SUMS
+          (cd readback && sha256sum --strict -c SHA256SUMS)
+          gh release edit "$TAG" --draft=false --latest
+      - name: Verify unauthenticated public downloads after publication
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir public-check
+          for f in assets/*; do
+            name=${f##*/}
+            curl -fsSL --retry 4 --retry-all-errors --max-time 180 "https://github.com/$GH_REPO/releases/download/$TAG/$name" -o "public-check/$name"
+          done
+          cmp assets/SHA256SUMS public-check/SHA256SUMS
+          (cd public-check && sha256sum --strict -c SHA256SUMS)
+          echo "Public assets verified: https://github.com/$GH_REPO/releases/tag/$TAG" >> "$GITHUB_STEP_SUMMARY"

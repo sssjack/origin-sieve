@@ -1,0 +1,20 @@
+{
+  "files": [
+    "application.properties"
+  ],
+  "profiles": [
+    "prod"
+  ],
+  "env": {},
+  "cli": {
+    "demo.batch-size": "55"
+  },
+  "watch": [
+    "demo.mode",
+    "demo.batch-size",
+    "demo.shared"
+  ],
+  "expect": {
+    "demo.mode": "file:application-prod.properties"
+  }
+}

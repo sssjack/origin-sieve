@@ -1,0 +1,93 @@
+name: Build and test
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  native:
+    name: Build, install and test (${{ matrix.target }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-22.04, target: linux-x64}
+          - {os: windows-2022, target: windows-x64}
+          - {os: macos-15, target: macos-arm64}
+          - {os: macos-15-intel, target: macos-x64}
+    env:
+      EXPECTED_TARGET: ${{ matrix.target }}
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8 # v6.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.12'
+      - name: Verify architecture and fetch exact native JDK (locked SHA-256)
+        shell: bash
+        run: |
+          python -c "import sys, os; sys.path.insert(0, 'scripts'); from runtime import target; assert target() == os.environ['EXPECTED_TARGET'], target()"
+          python -c "import os, subprocess, sys; subprocess.check_call([sys.executable, 'scripts/runtime.py', 'jdk', os.path.join(os.environ['RUNNER_TEMP'], 'originsieve-jdk')])"
+      - name: Build clean Maven JAR, run unit/integration tests and collect runtime licenses
+        run: mvn -B -ntp clean verify org.apache.maven.plugins:maven-dependency-plugin:3.9.0:copy-dependencies "-DincludeScope=runtime" "-DoutputDirectory=target/runtime-deps"
+      - name: Check baseline JAR on the hosted OS
+        run: python scripts/smoke.py --jar target/origin-sieve.jar
+      - name: Independent SpringApplication oracle and edge cases
+        if: runner.os == 'Linux'
+        run: python qa/verify_cli.py target/origin-sieve.jar
+      - name: Locate WiX 3 (for JDK 21 jpackage)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $bin = @("$env:WIX\bin", "${env:ProgramFiles(x86)}\WiX Toolset v3.14\bin") | Where-Object { Test-Path "$_\candle.exe" } | Select-Object -First 1
+          if ($bin) { $bin >> $env:GITHUB_PATH }
+          elseif (-not (Get-Command candle.exe -ErrorAction Ignore)) { throw "Missing WiX 3" }
+      - name: Build native installer
+        if: runner.os != 'Linux'
+        run: python scripts/package.py
+      - name: Build .deb plus distributable JAR, examples and license archive
+        if: runner.os == 'Linux'
+        run: python scripts/package.py --common
+      - name: Install published-layout .deb and execute extracted examples
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          sudo dpkg -i dist/*.deb
+          python scripts/smoke.py --installed /usr/bin/origin-sieve --examples-zip dist/*-examples.zip
+          python scripts/smoke.py --jar dist/*.jar --examples-zip dist/*-examples.zip
+      - name: Install exact .pkg and execute installed binary
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          pkg=(dist/*.pkg)
+          sudo installer -pkg "${pkg[0]}" -target /
+          pkgutil --pkg-info io.github.sssjack.origin-sieve
+          python scripts/smoke.py --installed /usr/local/bin/origin-sieve
+      - name: Install exact .msi per user and execute installed binary
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $msi = (Get-ChildItem dist/*.msi).FullName
+          $log = Join-Path $env:RUNNER_TEMP "originsieve-msi.log"
+          $p = Start-Process msiexec.exe -Wait -PassThru -ArgumentList "/i `"$msi`" /qn /norestart /l*v `"$log`""
+          if ($p.ExitCode -ne 0) { Get-Content $log -Tail 100; throw "MSI install: $($p.ExitCode)" }
+          $exe = Join-Path $env:LOCALAPPDATA "OriginSieve/origin-sieve.exe"
+          if (!(Test-Path $exe)) { throw "Installed CLI missing: $exe" }
+          python scripts/smoke.py --installed "$exe"
+      - name: Upload only OS-tested payloads
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: distribution-${{ matrix.target }}
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0

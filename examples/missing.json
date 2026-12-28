@@ -1,0 +1,17 @@
+{
+  "files": [
+    "application.properties",
+    "missing-required.yaml"
+  ],
+  "profiles": [
+    "prod"
+  ],
+  "env": {},
+  "cli": {},
+  "watch": [
+    "demo.mode",
+    "demo.batch-size",
+    "demo.shared"
+  ],
+  "expect": {}
+}

@@ -1,0 +1,16 @@
+{
+  "files": [
+    "application.properties"
+  ],
+  "profiles": [
+    "prod"
+  ],
+  "env": {},
+  "cli": {},
+  "watch": [
+    "demo.mode",
+    "demo.batch-size",
+    "demo.shared"
+  ],
+  "expect": {}
+}
